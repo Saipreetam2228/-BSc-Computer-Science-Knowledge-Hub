@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIMA Exam Notes — Foundations, Agents &amp; Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF0F2;
+    --card:#FFFFFF;
+    --ink:#14202E;
+    --ink-soft:#4B5A6B;
+    --brass:#B8823D;
+    --brass-soft:#F3E7D3;
+    --teal:#1F6F64;
+    --teal-soft:#DCEAE7;
+    --line:#D6DBE0;
+    --code-bg:#101826;
+    --code-text:#E8D9B8;
+    --radius:8px;
+    --font-display:'Source Serif 4', Georgia, serif;
+    --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal);}
+
+  /* ===== Layout ===== */
+  .shell{display:flex; min-height:100vh;}
+  .sidebar{
+    width:270px; flex-shrink:0;
+    background:var(--ink);
+    color:#CDD6DE;
+    padding:28px 22px 40px;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .sidebar-brand{
+    font-family:var(--font-mono);
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--brass); margin-bottom:4px;
+  }
+  .sidebar-title{
+    font-family:var(--font-display); font-weight:600; font-size:20px;
+    color:#fff; line-height:1.3; margin:0 0 24px;
+  }
+  .toc{list-style:none; margin:0; padding:0;}
+  .toc > li{margin-bottom:18px;}
+  .toc-chapter{
+    display:flex; align-items:center; gap:9px;
+    font-family:var(--font-mono); font-size:13px; font-weight:600;
+    color:#fff; text-decoration:none; letter-spacing:.02em;
+  }
+  .toc-chapter .node-dot{
+    width:18px; height:18px; border-radius:50%;
+    background:var(--brass); color:var(--ink);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:700; flex-shrink:0;
+  }
+  .toc ul{list-style:none; margin:8px 0 0 27px; padding:0; border-left:1px solid #2A3949;}
+  .toc ul li a{
+    display:block; padding:5px 0 5px 14px; font-size:13px;
+    color:#9FB0BE; text-decoration:none;
+  }
+  .toc ul li a:hover{color:var(--teal-soft);}
+
+  .content{flex:1; min-width:0; padding:56px 56px 90px; max-width:900px;}
+
+  .nav-toggle{
+    display:none; position:fixed; top:14px; left:14px; z-index:50;
+    width:42px; height:42px; border-radius:50%; border:none;
+    background:var(--ink); color:#fff; font-size:18px; cursor:pointer;
+  }
+
+  /* ===== Hero ===== */
+  .hero{margin-bottom:46px; padding-bottom:32px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--brass); margin:0 0 12px;
+  }
+  .hero h1{
+    font-family:var(--font-display); font-size:40px; font-weight:700;
+    line-height:1.15; margin:0 0 14px; color:var(--ink);
+  }
+  .hero-sub{font-size:16px; color:var(--ink-soft); max-width:640px; margin:0;}
+
+  /* ===== Chapter / section chrome ===== */
+  .chapter{margin-bottom:64px;}
+  .chapter > h2{
+    display:flex; align-items:center; gap:14px;
+    font-family:var(--font-display); font-size:28px; font-weight:700;
+    margin:0 0 8px; color:var(--ink);
+  }
+  .chapter-node{
+    width:38px; height:38px; border-radius:50%; flex-shrink:0;
+    background:var(--card); border:2px solid var(--brass); color:var(--brass);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-weight:700; font-size:16px;
+  }
+  .path-divider{display:flex; align-items:center; gap:6px; margin:0 0 40px; opacity:.6;}
+  .path-divider .seg{height:1px; flex:1; background:var(--line);}
+  .path-divider .node{width:5px; height:5px; border-radius:50%; background:var(--brass);}
+
+  article{margin-bottom:36px;}
+  article h3{
+    font-family:var(--font-display); font-size:21px; font-weight:600;
+    margin:0 0 14px; color:var(--ink); padding-top:8px;
+  }
+  article h4{
+    font-family:var(--font-mono); font-size:13px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft);
+    margin:22px 0 10px;
+  }
+  p{margin:0 0 14px; color:var(--ink-soft); font-size:15.5px;}
+  strong{color:var(--ink); font-weight:600;}
+  ul.plain, ol.plain{margin:0 0 14px; padding-left:20px; color:var(--ink-soft); font-size:15.5px;}
+  ul.plain li, ol.plain li{margin-bottom:6px;}
+
+  /* ===== Callout boxes ===== */
+  .box{
+    background:var(--card); border-radius:var(--radius);
+    border:1px solid var(--line); border-left:4px solid var(--brass);
+    padding:16px 20px; margin:0 0 18px;
+  }
+  .box.example{border-left-color:var(--teal);}
+  .box.tip{border-left-color:var(--ink); background:#F7F8F5; border-style:dashed; border-left-style:solid;}
+  .box-label{
+    font-family:var(--font-mono); font-size:11px; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--brass);
+    margin:0 0 8px; display:block;
+  }
+  .box.example .box-label{color:var(--teal);}
+  .box.tip .box-label{color:var(--ink);}
+  .box p:last-child{margin-bottom:0;}
+  .box p, .box li{font-size:14.5px;}
+
+  /* ===== Tables ===== */
+  table.data{
+    width:100%; border-collapse:collapse; margin:0 0 20px;
+    background:var(--card); border-radius:var(--radius); overflow:hidden;
+    border:1px solid var(--line); font-size:14px;
+  }
+  table.data th{
+    background:var(--ink); color:#fff; text-align:left;
+    padding:10px 14px; font-family:var(--font-mono); font-size:11.5px;
+    text-transform:uppercase; letter-spacing:.05em; font-weight:600;
+  }
+  table.data td{padding:10px 14px; border-top:1px solid var(--line); color:var(--ink-soft); vertical-align:top;}
+  table.data tr:nth-child(even) td{background:#FAFBFA;}
+  table.data td.term{color:var(--ink); font-weight:600; font-family:var(--font-mono); font-size:13px; white-space:nowrap;}
+
+  /* ===== Diagram containers ===== */
+  .diagram{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; margin:20px 0; text-align:center;
+  }
+  .diagram svg{max-width:100%; height:auto;}
+  .diagram-caption{
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-soft);
+    margin-top:10px; letter-spacing:.02em;
+  }
+
+  /* ===== Pseudocode ===== */
+  .pseudocode{
+    background:var(--code-bg); color:var(--code-text);
+    border-radius:var(--radius); padding:18px 20px; margin:0 0 20px;
+    font-family:var(--font-mono); font-size:13px; line-height:1.7;
+    overflow-x:auto; white-space:pre;
+  }
+  .pseudocode .kw{color:#7FB8E0;}
+
+  /* ===== 2x2 grid (four definitions) ===== */
+  .quad{
+    display:grid; grid-template-columns:auto 1fr 1fr; gap:0;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; margin:0 0 20px; font-size:14px;
+  }
+  .quad .corner, .quad .colhead{background:var(--ink); color:#fff; padding:10px 14px; font-family:var(--font-mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; display:flex; align-items:center;}
+  .quad .rowhead{background:var(--ink); color:#fff; padding:10px 14px; font-family:var(--font-mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; writing-mode:vertical-rl; text-orientation:mixed; display:flex; align-items:center; justify-content:center; transform:rotate(180deg);}
+  .quad .cell{padding:14px 16px; border-top:1px solid var(--line); border-left:1px solid var(--line); color:var(--ink-soft);}
+  .quad .cell strong{display:block; color:var(--ink); margin-bottom:4px; font-family:var(--font-display); font-size:15px;}
+
+  /* ===== Timeline ===== */
+  .timeline{position:relative; margin:0 0 24px; padding-left:26px; border-left:2px solid var(--line);}
+  .tl-item{position:relative; padding-bottom:22px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:''; position:absolute; left:-31px; top:3px; width:10px; height:10px;
+    border-radius:50%; background:var(--brass); border:2px solid var(--paper);
+  }
+  .tl-year{font-family:var(--font-mono); font-size:12px; color:var(--brass); font-weight:600;}
+  .tl-title{font-family:var(--font-display); font-size:16px; font-weight:600; color:var(--ink); margin:2px 0 4px;}
+  .tl-desc{font-size:14px; color:var(--ink-soft); margin:0;}
+
+  /* ===== Glossary ===== */
+  .glossary{
+    background:var(--ink); color:#CDD6DE; border-radius:var(--radius);
+    padding:32px 36px; margin-top:20px;
+  }
+  .glossary h2{font-family:var(--font-display); color:#fff; font-size:24px; margin:0 0 6px;}
+  .glossary > p{color:#9FB0BE; margin:0 0 22px; font-size:14px;}
+  .gloss-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 32px;}
+  .gloss-item dt{font-family:var(--font-mono); color:var(--brass); font-size:13px; font-weight:600; margin-bottom:3px;}
+  .gloss-item dd{margin:0; font-size:13.5px; color:#B9C4CD; line-height:1.5;}
+
+  @media (max-width: 860px){
+    .sidebar{
+      position:fixed; left:0; top:0; z-index:40; transform:translateX(-100%);
+      transition:transform .25s ease; box-shadow:2px 0 24px rgba(0,0,0,.3);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .content{padding:80px 20px 60px; max-width:100%;}
+    .nav-toggle{display:flex; align-items:center; justify-content:center;}
+    .hero h1{font-size:28px;}
+    .quad{grid-template-columns:1fr;}
+    .quad .rowhead{writing-mode:horizontal-tb; transform:none; padding:8px 14px;}
+    .gloss-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <p class="sidebar-brand">Russell &amp; Norvig · 3rd Ed.</p>
+    <h2 class="sidebar-title">AIMA Exam Notes</h2>
+    <ol class="toc">
+      <li>
+        <a class="toc-chapter" href="#sec1"><span class="node-dot">1</span> What is AI?</a>
+        <ul>
+          <li><a href="#sec1-1">Definitions of AI</a></li>
+          <li><a href="#sec1-2">Foundations of AI</a></li>
+          <li><a href="#sec1-3">History of AI</a></li>
+          <li><a href="#sec1-4">State of the Art</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="toc-chapter" href="#sec2"><span class="node-dot">2</span> Intelligent Agents</a>
+        <ul>
+          <li><a href="#sec2-1">Agents &amp; Environments</a></li>
+          <li><a href="#sec2-2">Concept of Rationality</a></li>
+          <li><a href="#sec2-3">Nature of Environments</a></li>
+          <li><a href="#sec2-4">Structure of Agents</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="toc-chapter" href="#sec3"><span class="node-dot">3</span> Problem Solving by Searching</a>
+        <ul>
+          <li><a href="#sec3-1">Problem-Solving Agents</a></li>
+          <li><a href="#sec3-2">Searching for Solutions</a></li>
+          <li><a href="#sec3-3">Informed Search Strategies</a></li>
+        </ul>
+      </li>
+      <li>
+        <a class="toc-chapter" href="#glossary"><span class="node-dot">§</span> Glossary</a>
+      </li>
+    </ol>
+  </nav>
+
+  <main class="content">
+
+    <header class="hero">
+      <p class="eyebrow">Artificial Intelligence: A Modern Approach — Study Notes</p>
+      <h1>Foundations of AI, Intelligent Agents &amp; Problem Solving by Searching</h1>
+      <p class="hero-sub">Definitions, diagrams and worked examples condensed for revision, following Russell &amp; Norvig's structure and terminology.</p>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 1 -->
+    <!-- ============================================================ -->
+    <section id="sec1" class="chapter">
+      <h2><span class="chapter-node">1</span> What is AI?</h2>
+
+      <article id="sec1-1">
+        <h3>1.1 Definitions of AI</h3>
+        <p>Definitions of AI can be organised along two dimensions: whether they concern <strong>thought processes/reasoning</strong> or <strong>behaviour</strong>, and whether they measure success against <strong>human performance</strong> or an <strong>ideal standard of rationality</strong>. This gives four traditional approaches.</p>
+
+        <div class="quad">
+          <div class="corner"></div>
+          <div class="colhead">Think</div>
+          <div class="colhead">Act</div>
+
+          <div class="rowhead">Humanly</div>
+          <div class="cell"><strong>Thinking Humanly</strong>Systems that model human cognition (cognitive modelling approach) — the machine's reasoning steps should mirror how humans actually think.</div>
+          <div class="cell"><strong>Acting Humanly</strong>Systems that act like humans — success measured by indistinguishability from human behaviour. Basis of the <strong>Turing Test</strong>.</div>
+
+          <div class="rowhead">Rationally</div>
+          <div class="cell"><strong>Thinking Rationally</strong>Systems that reason according to fixed laws of logic ("laws of thought" / logicist approach) — correct inference, syllogisms.</div>
+          <div class="cell"><strong>Acting Rationally</strong>Systems that act to achieve the best expected outcome given what they know. The <strong>rational agent</strong> approach — the focus of this book.</div>
+        </div>
+
+        <div class="box tip">
+          <span class="box-label">Exam tip</span>
+          <p>AIMA adopts the <strong>"acting rationally"</strong> view because it is more general (rational thought is only one way of acting rationally) and more amenable to scientific development than human-imitation approaches, which are hard to formalise.</p>
+        </div>
+
+        <h4>The Turing Test</h4>
+        <div class="box">
+          <span class="box-label">Definition</span>
+          <p>Proposed by Alan Turing (1950) as an operational test for intelligence. A human interrogator converses in natural language (via text) with a human and a machine, without seeing either. If the interrogator cannot reliably tell which is the machine, the machine passes.</p>
+        </div>
+        <p>To pass, a machine plausibly needs:</p>
+        <ul class="plain">
+          <li><strong>Natural language processing</strong> — to communicate successfully.</li>
+          <li><strong>Knowledge representation</strong> — to store what it knows/hears.</li>
+          <li><strong>Automated reasoning</strong> — to answer questions and draw new conclusions.</li>
+          <li><strong>Machine learning</strong> — to adapt and detect patterns over time.</li>
+        </ul>
+        <p>The <strong>Total Turing Test</strong> adds a video signal, requiring <strong>computer vision</strong> (to perceive objects) and <strong>robotics</strong> (to manipulate objects and move about) as well.</p>
+      </article>
+
+      <article id="sec1-2">
+        <h3>1.2 The Foundations of AI</h3>
+        <p>AI draws ideas, viewpoints and techniques from several older disciplines:</p>
+        <table class="data">
+          <tr><th>Discipline</th><th>Key contribution</th></tr>
+          <tr><td class="term">Philosophy</td><td>Can formal rules yield valid conclusions? How does mind arise from a physical brain? Where does knowledge come from, and how does it lead to action? (logic, dualism, empiricism)</td></tr>
+          <tr><td class="term">Mathematics</td><td>Formal logic, computability (Turing), incompleteness (Gödel), algorithmic complexity / NP-completeness, and probability theory for reasoning under uncertainty.</td></tr>
+          <tr><td class="term">Economics</td><td>Decision theory and utility theory (how to choose given preferences), game theory (decisions involving other agents), and operations research.</td></tr>
+          <tr><td class="term">Neuroscience</td><td>How the brain's neurons process information — the biological inspiration for connectionist / neural-network models.</td></tr>
+          <tr><td class="term">Psychology</td><td>Behaviourism and cognitive psychology — modelling the mind as an information-processing device.</td></tr>
+          <tr><td class="term">Computer Engineering</td><td>Provides the increasingly powerful, cheap hardware that makes AI systems practical to build and run.</td></tr>
+          <tr><td class="term">Control theory &amp; Cybernetics</td><td>How artifacts can operate under their own control via feedback — homeostatic systems that act to minimise an objective function.</td></tr>
+          <tr><td class="term">Linguistics</td><td>How language relates to thought; formal grammar (Chomsky) underpins computational linguistics / NLP.</td></tr>
+        </table>
+      </article>
+
+      <article id="sec1-3">
+        <h3>1.3 The History of AI</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-year">1943 – 1955 · Gestation</div>
+            <div class="tl-title">Foundational ideas</div>
+            <p class="tl-desc">McCulloch &amp; Pitts propose a formal model of artificial neurons (1943); Turing's 1950 paper introduces the Turing Test; the term <strong>"Artificial Intelligence"</strong> is coined by John McCarthy at the 1956 Dartmouth workshop.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1952 – 1969 · Early enthusiasm</div>
+            <div class="tl-title">Great expectations</div>
+            <p class="tl-desc">Newell &amp; Simon's Logic Theorist and General Problem Solver; McCarthy invents Lisp; Samuel's checkers program learns to play; "microworld" programs like SHRDLU (Winograd) work in restricted blocks worlds.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1966 – 1973 · A dose of reality</div>
+            <div class="tl-title">Limits become clear</div>
+            <p class="tl-desc">Machine translation fails to deliver (ALPAC report); Minsky &amp; Papert (1969) expose limits of perceptrons; combinatorial explosion undermines early general-purpose search methods; the Lighthill report leads to UK funding cuts.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1969 – 1979 · Knowledge-based systems</div>
+            <div class="tl-title">Expert systems emerge</div>
+            <p class="tl-desc">Focus shifts from weak, general-purpose search to domain-specific knowledge. DENDRAL (chemical structure analysis) and MYCIN (medical diagnosis) demonstrate the power of encoded expert knowledge.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1980 – 1988 · AI becomes an industry</div>
+            <div class="tl-title">Commercial boom</div>
+            <p class="tl-desc">R1/XCON, an expert system at Digital Equipment Corporation, saves millions of dollars; the Japanese Fifth Generation project spurs global investment.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1986 – present · Neural networks return</div>
+            <div class="tl-title">Connectionism revived</div>
+            <p class="tl-desc">The backpropagation algorithm (rediscovered by Rumelhart, Hinton &amp; Williams) reignites interest in parallel distributed processing / neural-network models.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1987 – present · Scientific method</div>
+            <div class="tl-title">Rigour and integration</div>
+            <p class="tl-desc">AI re-grounds itself in existing theory and rigorous experiment — Hidden Markov Models for speech, Bayesian networks (Pearl) for uncertain reasoning.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1995 – present · Intelligent agents</div>
+            <div class="tl-title">Whole-agent design</div>
+            <p class="tl-desc">Research reorganises around the design of complete agents embedded in environments, integrating perception, reasoning, learning and action.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2001 – present · Big data</div>
+            <div class="tl-title">Availability of very large data sets</div>
+            <p class="tl-desc">Massive datasets shift emphasis toward data-driven, statistical learning methods across NLP, vision and beyond.</p>
+          </div>
+        </div>
+      </article>
+
+      <article id="sec1-4">
+        <h3>1.4 State of the Art</h3>
+        <p>Illustrative applications showing AI techniques at work:</p>
+        <table class="data">
+          <tr><th>Domain</th><th>Example</th></tr>
+          <tr><td class="term">Robotic vehicles</td><td>STANLEY, an autonomous car, won the 2005 DARPA Grand Challenge across 131 miles of desert terrain with no human intervention.</td></tr>
+          <tr><td class="term">Autonomous planning &amp; scheduling</td><td>NASA's Remote Agent became the first on-board autonomous program to control the scheduling of operations for a spacecraft (Deep Space One, 1998).</td></tr>
+          <tr><td class="term">Game playing</td><td>IBM's Deep Blue defeated world chess champion Garry Kasparov in 1997.</td></tr>
+          <tr><td class="term">Spam fighting</td><td>Learning algorithms classify and filter billions of spam messages, adapting as spammers change tactics.</td></tr>
+          <tr><td class="term">Logistics planning</td><td>DART (Dynamic Analysis and Replanning Tool) automated logistics planning for the US military during the 1991 Gulf War.</td></tr>
+          <tr><td class="term">Robotics</td><td>Consumer and field robots such as the iRobot Roomba (vacuuming) and PackBot (hazardous-terrain / bomb-disposal duty).</td></tr>
+          <tr><td class="term">Machine translation</td><td>Statistical translation systems trained on large bilingual corpora, translating between languages without hand-coded grammar rules.</td></tr>
+        </table>
+      </article>
+    </section>
+
+    <div class="path-divider"><span class="seg"></span><span class="node"></span><span class="seg"></span><span class="node"></span><span class="seg"></span></div>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 2 -->
+    <!-- ============================================================ -->
+    <section id="sec2" class="chapter">
+      <h2><span class="chapter-node">2</span> Intelligent Agents</h2>
+
+      <article id="sec2-1">
+        <h3>2.1 Agents and Environments</h3>
+        <div class="box">
+          <span class="box-label">Definition</span>
+          <p>An <strong>agent</strong> is anything that can be viewed as perceiving its <strong>environment</strong> through <strong>sensors</strong> and acting upon that environment through <strong>actuators</strong>.</p>
+        </div>
+        <p>A human agent uses eyes, ears and other organs as sensors, and hands, legs, mouth as actuators. A robotic agent uses cameras and range-finders as sensors, and motors as actuators.</p>
+
+        <div class="diagram">
+          <svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--teal)"/>
+              </marker>
+            </defs>
+            <rect x="40" y="55" width="180" height="110" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+            <text x="130" y="115" text-anchor="middle" font-family="Source Serif 4, serif" font-weight="700" font-size="19" fill="var(--ink)">AGENT</text>
+            <text x="130" y="136" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">sensors + actuators</text>
+
+            <rect x="400" y="55" width="180" height="110" rx="10" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+            <text x="490" y="118" text-anchor="middle" font-family="Source Serif 4, serif" font-weight="700" font-size="19" fill="var(--teal)">ENVIRONMENT</text>
+
+            <path d="M400,90 C320,60 300,60 222,88" fill="none" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrow-loop)"/>
+            <text x="310" y="55" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--teal)">percepts</text>
+
+            <path d="M222,140 C300,168 320,168 400,138" fill="none" stroke="var(--brass)" stroke-width="2" marker-end="url(#arrow-loop)"/>
+            <text x="310" y="196" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--brass)">actions</text>
+          </svg>
+          <p class="diagram-caption">Fig. 2.1 — The agent–environment perception–action loop</p>
+        </div>
+
+        <h4>Key terms</h4>
+        <table class="data">
+          <tr><th>Term</th><th>Meaning</th></tr>
+          <tr><td class="term">Percept</td><td>The agent's perceptual input at a given instant.</td></tr>
+          <tr><td class="term">Percept sequence</td><td>The complete history of everything the agent has ever perceived.</td></tr>
+          <tr><td class="term">Agent function</td><td>An abstract mathematical mapping from percept sequences to actions: <em>f : P* → A</em>.</td></tr>
+          <tr><td class="term">Agent program</td><td>The concrete implementation that runs on the agent's physical architecture and produces the agent function's behaviour.</td></tr>
+        </table>
+        <div class="box example">
+          <span class="box-label">Example</span>
+          <p><strong>Vacuum-cleaner world:</strong> two locations, A and B. Percepts = (location, dirt-status). The agent function could be tabulated as: in A with dirt → Suck; in A clean → Right; in B with dirt → Suck; in B clean → Left.</p>
+        </div>
+      </article>
+
+      <article id="sec2-2">
+        <h3>2.2 The Concept of Rationality</h3>
+        <div class="box">
+          <span class="box-label">Definition — Rational Agent</span>
+          <p>For each possible percept sequence, a rational agent should select an action that is expected to <strong>maximise its performance measure</strong>, given the evidence provided by the percept sequence so far and whatever built-in knowledge the agent has.</p>
+        </div>
+        <p>Rationality is judged by <strong>outcomes</strong>, not by the process used to reach a decision — this is a consequentialist view. It is distinct from <strong>omniscience</strong> (a rational agent need not know everything, only act sensibly given what it perceives) and from <strong>perfection</strong> (it can still make a "wrong" bet that was nonetheless the rational choice given available information).</p>
+
+        <h4>Rationality at any instant depends on four things</h4>
+        <ol class="plain">
+          <li>The <strong>performance measure</strong> defining degree of success.</li>
+          <li>The agent's <strong>prior knowledge</strong> of the environment.</li>
+          <li>The <strong>actions</strong> the agent can perform.</li>
+          <li>The agent's <strong>percept sequence</strong> to date.</li>
+        </ol>
+        <p>A rational agent should also engage in <strong>information gathering / exploration</strong> (acting to improve future percepts) and <strong>learning</strong> from experience — relying on its own percepts rather than solely on the designer's built-in knowledge (this independence from prior knowledge is called <strong>autonomy</strong>).</p>
+
+        <h4>PEAS — specifying a task environment</h4>
+        <p><strong>P</strong>erformance measure, <strong>E</strong>nvironment, <strong>A</strong>ctuators, <strong>S</strong>ensors.</p>
+        <div class="box example">
+          <span class="box-label">Example — Automated Taxi Driver</span>
+          <table class="data" style="margin-top:8px;">
+            <tr><td class="term">Performance</td><td>Safety, reach correct destination, maximise profit, minimise time/cost, obey traffic laws, passenger comfort.</td></tr>
+            <tr><td class="term">Environment</td><td>Roads, other traffic, pedestrians, customers, weather.</td></tr>
+            <tr><td class="term">Actuators</td><td>Steering, accelerator, brake, signal, horn, display.</td></tr>
+            <tr><td class="term">Sensors</td><td>Cameras, sonar, speedometer, GPS, odometer, engine sensors, microphone.</td></tr>
+          </table>
+        </div>
+      </article>
+
+      <article id="sec2-3">
+        <h3>2.3 The Nature of Environments</h3>
+        <p>Task environments are classified along several dimensions, which largely determine the most appropriate agent design.</p>
+        <table class="data">
+          <tr><th>Dimension</th><th>Distinction</th></tr>
+          <tr><td class="term">Observable</td><td><strong>Fully</strong> if sensors give access to the complete relevant state at each instant; <strong>partially</strong> if sensors are noisy or miss relevant aspects.</td></tr>
+          <tr><td class="term">Agents</td><td><strong>Single-agent</strong> vs <strong>multi-agent</strong> (which may be competitive, e.g. chess, or cooperative, e.g. taxis avoiding collisions).</td></tr>
+          <tr><td class="term">Determinism</td><td><strong>Deterministic</strong> if the next state is fully determined by current state + action; otherwise <strong>stochastic</strong> (if uncertainty comes only from other agents' actions, it is called <strong>strategic</strong>).</td></tr>
+          <tr><td class="term">Episodic / Sequential</td><td><strong>Episodic</strong>: each episode (perceive-then-act) is independent of previous ones. <strong>Sequential</strong>: the current decision can affect all future decisions.</td></tr>
+          <tr><td class="term">Static / Dynamic</td><td><strong>Dynamic</strong> if the environment can change while the agent deliberates; otherwise <strong>static</strong> (<strong>semi-dynamic</strong>: environment is static but the agent's performance score changes with time).</td></tr>
+          <tr><td class="term">Discrete / Continuous</td><td>Applies to the state, time steps, and percepts/actions — e.g. chess (discrete) vs. taxi driving (continuous).</td></tr>
+          <tr><td class="term">Known / Unknown</td><td>Refers to the agent's knowledge of the "rules" (outcomes) of the environment, not its current state — an unknown environment must be learned.</td></tr>
+        </table>
+        <div class="box tip">
+          <span class="box-label">Exam tip</span>
+          <p>The hardest case is an environment that is <strong>partially observable, multi-agent, stochastic, sequential, dynamic, continuous</strong> and <strong>unknown</strong> — e.g. driving a taxi in a real city.</p>
+        </div>
+      </article>
+
+      <article id="sec2-4">
+        <h3>2.4 The Structure of Agents</h3>
+        <p><strong>Agent = Architecture + Program.</strong> The architecture is the physical device with sensors/actuators; the program is the function that maps percepts to actions. Agent programs range from simple table lookups to sophisticated learning systems, typically described as five increasingly general types.</p>
+
+        <h4>1 · Simple Reflex Agent</h4>
+        <p>Selects actions using only the <strong>current percept</strong>, via <strong>condition–action rules</strong> ("if dirty then suck"). Works only when the environment is fully observable; can loop forever in partially observable environments (randomisation can help escape loops).</p>
+        <div class="diagram">
+          <svg viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arrow-s1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+            <rect x="20" y="75" width="90" height="50" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
+            <text x="65" y="105" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--teal)">Sensors</text>
+            <rect x="150" y="30" width="150" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="225" y="53" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">What the world</text>
+            <text x="225" y="68" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">is like now</text>
+            <rect x="150" y="115" width="150" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="225" y="138" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Condition-action</text>
+            <text x="225" y="153" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">rules</text>
+            <rect x="360" y="72" width="150" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="435" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">What action I</text>
+            <text x="435" y="110" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">should do now</text>
+            <rect x="530" y="75" width="80" height="50" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1.5"/>
+            <text x="570" y="105" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--brass)">Actuators</text>
+            <path d="M110,95 C125,95 135,80 150,60" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s1)"/>
+            <path d="M110,105 C125,105 135,130 150,145" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s1)"/>
+            <path d="M300,60 C330,60 330,90 360,95" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s1)"/>
+            <path d="M300,145 C330,145 330,105 360,100" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s1)"/>
+            <path d="M510,98 C518,98 522,100 530,100" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s1)"/>
+          </svg>
+          <p class="diagram-caption">Fig. 2.2 — Simple reflex agent schema</p>
+        </div>
+
+        <h4>2 · Model-Based Reflex Agent</h4>
+        <p>Handles partial observability by maintaining <strong>internal state</strong> that depends on percept history. Requires two kinds of knowledge: (a) a <strong>model</strong> of how the world evolves independently of the agent, and (b) a model of how the agent's <strong>own actions</strong> affect the world.</p>
+        <div class="diagram">
+          <svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arrow-s2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+            <rect x="20" y="85" width="90" height="50" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
+            <text x="65" y="115" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--teal)">Sensors</text>
+
+            <rect x="145" y="20" width="150" height="42" rx="6" fill="#F3E7D3" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="220" y="45" text-anchor="middle" font-family="Inter" font-size="10.5" fill="var(--ink)">How world evolves</text>
+            <rect x="145" y="70" width="150" height="42" rx="6" fill="#F3E7D3" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="220" y="95" text-anchor="middle" font-family="Inter" font-size="10.5" fill="var(--ink)">Effect of my actions</text>
+
+            <rect x="145" y="130" width="150" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="220" y="153" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">State: what world</text>
+            <text x="220" y="168" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">is like now</text>
+
+            <rect x="360" y="130" width="150" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="435" y="153" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Condition-action</text>
+            <text x="435" y="168" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">rules</text>
+
+            <rect x="360" y="55" width="150" height="50" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="435" y="78" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">What action I</text>
+            <text x="435" y="93" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">should do now</text>
+
+            <rect x="530" y="60" width="80" height="45" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1.5"/>
+            <text x="570" y="87" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--brass)">Actuators</text>
+
+            <path d="M110,110 C125,110 130,157 145,157" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s2)"/>
+            <path d="M295,157 C325,157 330,157 360,157" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s2)"/>
+            <path d="M435,130 C435,120 435,105 435,105" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s2)"/>
+            <path d="M510,80 C518,80 522,80 530,82" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s2)"/>
+          </svg>
+          <p class="diagram-caption">Fig. 2.3 — Model-based reflex agent schema</p>
+        </div>
+
+        <h4>3 · Goal-Based Agent</h4>
+        <p>Knowing the current state is not always enough — the agent also needs <strong>goal</strong> information describing desirable situations, then must consider <em>which action sequence</em> gets it there (often via search/planning). More flexible than reflex agents: change the goal, and behaviour changes automatically.</p>
+
+        <h4>4 · Utility-Based Agent</h4>
+        <p>Goals alone give a binary happy/unhappy distinction. A <strong>utility function</strong> maps a state (or sequence of states) onto a real number, expressing the agent's "degree of happiness." This lets the agent make rational trade-offs when: (a) goals conflict, or (b) several goals are possible but none is certain of success — the agent maximises <strong>expected utility</strong>.</p>
+        <div class="diagram">
+          <svg viewBox="0 0 620 240" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arrow-s3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+            <rect x="20" y="95" width="90" height="50" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
+            <text x="65" y="125" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--teal)">Sensors</text>
+
+            <rect x="145" y="140" width="140" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="215" y="163" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">State: what world</text>
+            <text x="215" y="178" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">is like now</text>
+
+            <rect x="145" y="20" width="140" height="42" rx="6" fill="#F3E7D3" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="215" y="45" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Goals</text>
+
+            <rect x="320" y="20" width="140" height="42" rx="6" fill="#F3E7D3" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="390" y="45" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Utility</text>
+
+            <rect x="345" y="140" width="150" height="55" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="420" y="163" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">What action I</text>
+            <text x="420" y="178" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">should do now (search / planning)</text>
+
+            <rect x="530" y="145" width="80" height="45" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1.5"/>
+            <text x="570" y="172" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--brass)">Actuators</text>
+
+            <path d="M110,120 C125,120 130,167 145,167" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s3)"/>
+            <path d="M215,62 C215,95 300,140 345,158" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s3)"/>
+            <path d="M390,62 C390,95 400,120 415,140" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s3)"/>
+            <path d="M285,167 C310,167 320,167 345,167" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s3)"/>
+            <path d="M495,167 C510,167 518,167 530,167" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s3)"/>
+          </svg>
+          <p class="diagram-caption">Fig. 2.4 — Goal / utility-based agent schema</p>
+        </div>
+
+        <h4>5 · Learning Agent</h4>
+        <p>Can operate in initially unknown environments and improve beyond its built-in knowledge. Four conceptual components:</p>
+        <ul class="plain">
+          <li><strong>Performance element</strong> — selects external actions (what earlier agents did entirely on their own).</li>
+          <li><strong>Critic</strong> — gives feedback on the agent's performance against a fixed performance standard (percepts alone don't reveal success).</li>
+          <li><strong>Learning element</strong> — uses the critic's feedback to improve the performance element.</li>
+          <li><strong>Problem generator</strong> — suggests exploratory actions that lead to new, informative experiences.</li>
+        </ul>
+        <div class="diagram">
+          <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arrow-s4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+            <rect x="30" y="90" width="150" height="60" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+            <text x="105" y="115" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Performance</text>
+            <text x="105" y="130" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">element</text>
+
+            <rect x="230" y="15" width="150" height="55" rx="6" fill="#F3E7D3" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="305" y="38" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Critic</text>
+            <text x="305" y="53" text-anchor="middle" font-family="Inter" font-size="9.5" fill="var(--ink-soft)">(performance standard)</text>
+
+            <rect x="230" y="90" width="150" height="60" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
+            <text x="305" y="115" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--teal)">Learning</text>
+            <text x="305" y="130" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--teal)">element</text>
+
+            <rect x="230" y="175" width="150" height="55" rx="6" fill="#F3E7D3" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="305" y="198" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">Problem</text>
+            <text x="305" y="213" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--ink)">generator</text>
+
+            <rect x="10" y="15" width="90" height="42" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.3"/>
+            <text x="55" y="40" text-anchor="middle" font-family="Inter" font-size="10.5" fill="var(--teal)">Sensors</text>
+            <rect x="10" y="175" width="90" height="42" rx="6" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1.3"/>
+            <text x="55" y="200" text-anchor="middle" font-family="Inter" font-size="10.5" fill="var(--brass)">Actuators</text>
+
+            <path d="M55,57 C55,75 80,90 30,105" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s4)"/>
+            <path d="M100,110 C160,110 170,110 230,42" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#arrow-s4)"/>
+            <path d="M180,120 C205,120 205,120 230,120" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s4)"/>
+            <path d="M305,70 C305,80 305,80 305,90" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s4)"/>
+            <path d="M305,175 C305,165 305,160 305,150" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s4)"/>
+            <path d="M230,203 C160,203 150,150 105,150" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#arrow-s4)"/>
+            <path d="M105,150 C90,165 70,175 55,175" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-s4)"/>
+          </svg>
+          <p class="diagram-caption">Fig. 2.5 — Learning agent schema</p>
+        </div>
+      </article>
+    </section>
+
+    <div class="path-divider"><span class="seg"></span><span class="node"></span><span class="seg"></span><span class="node"></span><span class="seg"></span></div>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 3 -->
+    <!-- ============================================================ -->
+    <section id="sec3" class="chapter">
+      <h2><span class="chapter-node">3</span> Problem Solving by Searching</h2>
+
+      <article id="sec3-1">
+        <h3>3.1 Problem-Solving Agents</h3>
+        <p>A problem-solving agent is a kind of goal-based agent that decides what to do by finding a sequence of actions leading to a desirable state. It works in four phases:</p>
+        <ol class="plain">
+          <li><strong>Goal formulation</strong> — based on the current situation and the performance measure; goals organise behaviour by limiting the objectives the agent pursues.</li>
+          <li><strong>Problem formulation</strong> — deciding which states and actions to consider, given the goal.</li>
+          <li><strong>Search</strong> — the process of looking for an action sequence that reaches the goal.</li>
+          <li><strong>Execution</strong> — carrying out the action sequence found.</li>
+        </ol>
+        <p>This "formulate–search–execute" design assumes the environment is <strong>static, fully observable, discrete, known, and deterministic</strong> — these classical-search assumptions simplify the problem considerably.</p>
+
+        <h4>A well-defined problem has five components</h4>
+        <table class="data">
+          <tr><th>Component</th><th>Meaning</th></tr>
+          <tr><td class="term">Initial state</td><td>The state the agent starts in.</td></tr>
+          <tr><td class="term">Actions</td><td><code>ACTIONS(s)</code> returns the set of actions executable ("applicable") in state s.</td></tr>
+          <tr><td class="term">Transition model</td><td><code>RESULT(s, a)</code> returns the state that results from performing action a in state s. Initial state + Actions + Transition model together define the <strong>state space</strong> — a directed graph whose nodes are states and links are actions.</td></tr>
+          <tr><td class="term">Goal test</td><td>Determines whether a given state is a goal state.</td></tr>
+          <tr><td class="term">Path cost</td><td>A function assigning a numeric cost to a path, usually the sum of step costs <code>c(s, a, s′)</code> along it.</td></tr>
+        </table>
+        <p>A <strong>solution</strong> is an action sequence leading from the initial state to a goal state; an <strong>optimal solution</strong> has the lowest path cost among all solutions.</p>
+        <div class="box example">
+          <span class="box-label">Example problems</span>
+          <p><strong>Toy problems:</strong> vacuum world, 8-puzzle, 8-queens.<br><strong>Real-world problems:</strong> route-finding, VLSI layout, robot navigation, assembly-sequence planning.</p>
+        </div>
+      </article>
+
+      <article id="sec3-2">
+        <h3>3.2 Searching for Solutions</h3>
+        <p>A <strong>search tree</strong> is generated over the state space: the initial state is the root, and expanding a node applies each legal action to generate its children. (Note: a state may appear in several places in the tree, but only once in the state space.)</p>
+
+        <h4>Node data structure</h4>
+        <table class="data">
+          <tr><th>Field</th><th>Meaning</th></tr>
+          <tr><td class="term">STATE</td><td>The state in the state space this node corresponds to.</td></tr>
+          <tr><td class="term">PARENT</td><td>The node in the tree that generated this node.</td></tr>
+          <tr><td class="term">ACTION</td><td>The action applied to the parent to produce this node.</td></tr>
+          <tr><td class="term">PATH-COST</td><td>Cost <em>g(n)</em> from the initial state to this node, along the path indicated by parent pointers.</td></tr>
+        </table>
+
+        <p><strong>Frontier</strong> (fringe): the set of all leaf nodes available for expansion at a given point. <strong>Explored set</strong>: previously expanded states, kept so they are not re-expanded (this distinguishes graph search from tree search).</p>
+
+        <div class="pseudocode">function TREE-SEARCH(problem) returns a solution or failure
+    initialize the frontier using the initial state of problem
+    <span class="kw">loop</span> <span class="kw">do</span>
+        <span class="kw">if</span> the frontier is empty <span class="kw">then</span> return failure
+        choose a leaf node and remove it from the frontier
+        <span class="kw">if</span> the node contains a goal state <span class="kw">then</span> return the solution
+        expand the chosen node, adding the resulting nodes to the frontier</div>
+
+        <h4>Evaluating a search strategy — four criteria</h4>
+        <table class="data">
+          <tr><th>Criterion</th><th>Question</th></tr>
+          <tr><td class="term">Completeness</td><td>Is the strategy guaranteed to find a solution when one exists?</td></tr>
+          <tr><td class="term">Optimality</td><td>Does it find the solution with lowest path cost?</td></tr>
+          <tr><td class="term">Time complexity</td><td>How long does it take (usually measured in nodes generated)?</td></tr>
+          <tr><td class="term">Space complexity</td><td>How much memory is required during the search?</td></tr>
+        </table>
+        <p>Complexity is usually expressed using <strong>b</strong> (branching factor — max successors per node), <strong>d</strong> (depth of the shallowest goal node), and <strong>m</strong> (maximum length of any path in the state space, possibly infinite).</p>
+      </article>
+
+      <article id="sec3-3">
+        <h3>3.3 Informed (Heuristic) Search Strategies</h3>
+        <div class="box">
+          <span class="box-label">Definition</span>
+          <p><strong>Informed search</strong> uses problem-specific knowledge beyond the problem's definition to find solutions more efficiently than uninformed search. This knowledge is supplied through a <strong>heuristic function h(n)</strong>: the estimated cost of the cheapest path from node n to a goal (h(n) = 0 if n is a goal).</p>
+        </div>
+
+        <h4>Best-first search</h4>
+        <p>A general approach where the node with the lowest value of an <strong>evaluation function f(n)</strong> is chosen for expansion (implemented with a priority queue).</p>
+
+        <h4>Greedy best-first search</h4>
+        <p>Evaluation function <strong>f(n) = h(n)</strong> — always expands the node that appears closest to the goal. Fast, but <strong>not optimal</strong> and can be incomplete (it can loop if repeated states aren't checked); worst-case time and space are O(bᵐ) like depth-first search, though a good heuristic gives large practical savings.</p>
+
+        <h4>A* search</h4>
+        <div class="box">
+          <span class="box-label">Definition</span>
+          <p>A* evaluates nodes by combining the cost already spent and the estimated cost remaining: <strong>f(n) = g(n) + h(n)</strong>, where g(n) is the cost so far to reach n and h(n) is the estimated cost from n to the goal. f(n) is the estimated total cost of the cheapest solution passing through n.</p>
+        </div>
+
+        <table class="data">
+          <tr><th>Condition</th><th>Meaning</th><th>Guarantees</th></tr>
+          <tr><td class="term">Admissible h(n)</td><td>Never overestimates the true cost to the goal: h(n) ≤ h*(n). Admissible heuristics are optimistic.</td><td>A* with <strong>tree search</strong> is optimal.</td></tr>
+          <tr><td class="term">Consistent h(n)</td><td>For every node n and successor n′ via action a: h(n) ≤ c(n,a,n′) + h(n′) — a triangle inequality. Every consistent heuristic is admissible.</td><td>A* with <strong>graph search</strong> is optimal.</td></tr>
+        </table>
+        <p>With a consistent heuristic, f(n) is non-decreasing along any path, so the first goal node selected for expansion is guaranteed optimal. A* is <strong>complete</strong>, <strong>optimal</strong> (under the conditions above) and <strong>optimally efficient</strong> — no other optimal algorithm using the same heuristic is guaranteed to expand fewer nodes.</p>
+
+        <div class="box tip">
+          <span class="box-label">Worked comparison — Romania route-finding (Arad → Bucharest)</span>
+          <p>Straight-line-distance heuristic h<sub>SLD</sub>. Greedy best-first always jumps to the city that looks closest to Bucharest; A* balances that against distance already travelled.</p>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arrow-rt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>
+
+            <text x="10" y="30" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--brass)">GREEDY BEST-FIRST (f = h)</text>
+            <circle cx="40" cy="65" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="40" y="69" text-anchor="middle" font-size="10" font-family="Inter">Arad</text>
+            <circle cx="200" cy="65" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="200" y="69" text-anchor="middle" font-size="10" font-family="Inter">Sibiu</text>
+            <circle cx="360" cy="65" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="360" y="69" text-anchor="middle" font-size="9" font-family="Inter">Fagaras</text>
+            <circle cx="530" cy="65" r="22" fill="var(--brass-soft)" stroke="var(--brass)" stroke-width="1.8"/><text x="530" y="69" text-anchor="middle" font-size="9" font-family="Inter" font-weight="600">Bucharest</text>
+            <path d="M60,65 L180,65" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="120" y="55" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">140</text>
+            <path d="M220,65 L340,65" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="280" y="55" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">99</text>
+            <path d="M380,65 L508,65" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="445" y="55" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">211</text>
+            <text x="530" y="100" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="var(--ink-soft)">total = 450 km (not optimal)</text>
+
+            <text x="10" y="145" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--teal)">A* SEARCH (f = g + h)</text>
+            <circle cx="40" cy="175" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="40" y="179" text-anchor="middle" font-size="10" font-family="Inter">Arad</text>
+            <circle cx="180" cy="175" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="180" y="179" text-anchor="middle" font-size="10" font-family="Inter">Sibiu</text>
+            <circle cx="330" cy="175" r="24" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="330" y="172" text-anchor="middle" font-size="8" font-family="Inter">Rimnicu</text><text x="330" y="182" text-anchor="middle" font-size="8" font-family="Inter">Vilcea</text>
+            <circle cx="470" cy="175" r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="470" y="179" text-anchor="middle" font-size="9" font-family="Inter">Pitesti</text>
+            <circle cx="600" cy="175" r="22" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.8"/><text x="600" y="179" text-anchor="middle" font-size="8.5" font-family="Inter" font-weight="600">Bucharest</text>
+            <path d="M60,175 L160,175" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="105" y="165" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">140</text>
+            <path d="M204,175 L306,175" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="255" y="165" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">80</text>
+            <path d="M354,175 L450,175" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="400" y="165" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">97</text>
+            <path d="M490,175 L578,175" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow-rt)"/><text x="535" y="165" text-anchor="middle" font-size="9" font-family="IBM Plex Mono, monospace">101</text>
+          </svg>
+          <p class="diagram-caption">Fig. 3.1 — Greedy best-first reaches Bucharest via Fagaras (450 km); A* finds the shorter, optimal path via Rimnicu Vilcea and Pitesti (418 km)</p>
+        </div>
+
+        <h4>Generating admissible heuristics</h4>
+        <p>A common technique: solve a <strong>relaxed problem</strong> — the original problem with some restrictions on actions removed. The exact cost of a solution to the relaxed problem is an admissible heuristic for the original problem.</p>
+        <div class="box example">
+          <span class="box-label">Example — 8-puzzle</span>
+          <p><strong>h₁</strong> = number of misplaced tiles (relaxation: a tile can move to any square).<br><strong>h₂</strong> = sum of Manhattan distances of tiles from their goal positions (relaxation: a tile can move to any adjacent square, ignoring other tiles).</p>
+        </div>
+        <p><strong>Dominance:</strong> if h₂(n) ≥ h₁(n) for all n, and both are admissible, h₂ <strong>dominates</strong> h₁ and is generally more efficient (h₂ dominates h₁ for the 8-puzzle). If several admissible heuristics are available, <strong>h(n) = max(h₁(n), …, hₘ(n))</strong> is also admissible and dominates each individual one.</p>
+        <div class="box tip">
+          <span class="box-label">Exam tip</span>
+          <p>A* keeps every generated node in memory, so <strong>space</strong> is usually its limiting factor before time is. Memory-bounded variants — <strong>IDA*</strong> (iterative-deepening A*), <strong>RBFS</strong> (recursive best-first search), and <strong>SMA*</strong> (simplified memory-bounded A*) — trade some efficiency to fix this.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- GLOSSARY -->
+    <!-- ============================================================ -->
+    <section id="glossary" class="glossary">
+      <h2>Quick-recap glossary</h2>
+      <p>Core terms at a glance for last-minute revision.</p>
+      <dl class="gloss-grid">
+        <div class="gloss-item"><dt>Turing Test</dt><dd>Operational test where a machine must be indistinguishable from a human in text conversation.</dd></div>
+        <div class="gloss-item"><dt>Rational agent</dt><dd>Selects the action expected to maximise its performance measure given percepts and prior knowledge.</dd></div>
+        <div class="gloss-item"><dt>PEAS</dt><dd>Performance, Environment, Actuators, Sensors — framework for specifying a task environment.</dd></div>
+        <div class="gloss-item"><dt>Agent function</dt><dd>Abstract mapping from percept sequences to actions.</dd></div>
+        <div class="gloss-item"><dt>Fully observable</dt><dd>Sensors reveal the complete relevant state at every instant.</dd></div>
+        <div class="gloss-item"><dt>Episodic environment</dt><dd>Each perceive-act episode is independent of past/future episodes.</dd></div>
+        <div class="gloss-item"><dt>Simple reflex agent</dt><dd>Acts on the current percept only, via condition–action rules.</dd></div>
+        <div class="gloss-item"><dt>Model-based agent</dt><dd>Maintains internal state using a model of how the world evolves.</dd></div>
+        <div class="gloss-item"><dt>Utility function</dt><dd>Maps a state to a real number expressing the agent's degree of preference for it.</dd></div>
+        <div class="gloss-item"><dt>State space</dt><dd>The set of all states reachable from the initial state via any action sequence.</dd></div>
+        <div class="gloss-item"><dt>Frontier</dt><dd>The set of leaf nodes in the search tree available for expansion.</dd></div>
+        <div class="gloss-item"><dt>Heuristic h(n)</dt><dd>Estimated cost of the cheapest path from node n to a goal.</dd></div>
+        <div class="gloss-item"><dt>Admissible heuristic</dt><dd>Never overestimates the true cost to the goal; h(n) ≤ h*(n).</dd></div>
+        <div class="gloss-item"><dt>Consistent heuristic</dt><dd>Satisfies h(n) ≤ c(n,a,n′) + h(n′) for every edge; guarantees A* optimality with graph search.</dd></div>
+        <div class="gloss-item"><dt>A* search</dt><dd>Best-first search with f(n) = g(n) + h(n); optimal and optimally efficient under admissibility/consistency.</dd></div>
+        <div class="gloss-item"><dt>Relaxed problem</dt><dd>Original problem with action restrictions removed; its optimal cost is an admissible heuristic.</dd></div>
+      </dl>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  var links = sidebar.querySelectorAll('a');
+  for (var i = 0; i < links.length; i++){
+    links[i].addEventListener('click', function(){ sidebar.classList.remove('open'); });
+  }
+</script>
+</body>
+</html>
