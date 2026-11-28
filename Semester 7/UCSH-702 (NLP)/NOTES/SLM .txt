@@ -1,0 +1,3 @@
+Small language model
+large test data to train the model
+and predict the words like the "google and all other model work"
