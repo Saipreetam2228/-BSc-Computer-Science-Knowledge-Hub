@@ -1,0 +1,77 @@
+
+UNIT 5: Classical Planning			-366
+
+Definition, 
+Algorithm for Planning as State space search; 
+Planning Graphs, 
+Other Classical Planning approaches, 
+Analysis of Planning Approaches; 
+
+Planning and Acting in the Real World:		-401
+Time, 
+Schedules and Resources, 
+Hierarchical Planning,
+Planning and Acting in Non-Deterministic Domains, 
+Multi Agent Planning;
+
+
+UNIT 4: Knowledge, Reasoning and Planning	-234
+
+Logical Agents: 				
+Knowledge-Based Agents, 
+The Wumpus World, 
+Logic, 
+Propositional Logic,
+Propositional Theorem Proving, 
+Effective Propositional
+Model Checking, 
+Effective Agent Based on Propositional Logic;
+
+Inference in the First Order Logic: 		-322
+Propositional vs First Order Inference, 
+Unification and Lifting, 
+Forward chaining, 
+Backward Chaining, 
+Resolution
+
+
+
+UNIT 3: Adversarial Search 			-161
+
+Games, 
+Optimal Decisions in games, 
+Alpha, beta pruning, 
+Imperfect Real- Time Decisions; 
+
+Constraint Satisfaction Problems: 		-202
+Defining CSP, 
+Constraint Propagation, 
+Backtracking, 
+Local Search for CSP,
+The Structure of Problem;
+
+
+
+UNIT 2: Problem Solving Problems by Searching
+
+Solving Problems by searching: 			-64
+Problem solving agents,
+Searching for solutions, 
+Informed and Uninformed Search strategies, 
+Heuristic Functions;
+
+
+UNIT 1: Introduction				-1
+
+What is AI? 
+The foundations of AI, The history of AI,
+The state of the art;
+
+Intelligent Agents: 				-34
+Agents and Environments, 
+The Concept of rationality, 
+Nature of Environment and the structure of Agent
+
+
+
+
