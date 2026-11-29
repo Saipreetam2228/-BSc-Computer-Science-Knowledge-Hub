@@ -1,0 +1,26 @@
+1) Schedule setup (Agentic AI) based on Student - Syllabus, materials with the time duration alotted. 
+
+2) Agriculture filed/crop (Cropin)prediction with the suggestions based on the datasets and the model..
+ 
+3) Wether prediction based on the climate- Datasets, Predifined results from the previous results.
+
+4) Skin care (Deep Learning-Ml) detection MINIST image processing by the datasets -img . 
+
+5)Ancient Literature (Telugu,Sanscrit) : Swami literature and Discourse -Substitles Extraction [Eng, Tel]. 
+NLP (Natural Language Processing ).
+
+6)Tel GPT (Natural Language Model) NLP .
+
+7) X-Ray , MRI  (Research (Less Expenditure)) .
+
+8)Food Dectection and Prediction -Suggestion (Health-care/Body care), Protin Rich Food, millets.
+
+9) Stock market prdiction (ALL comp)
+
+
+
+
+
+
+
+
